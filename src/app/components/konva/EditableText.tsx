@@ -11,6 +11,7 @@ import React, {
 import { useCanvasContext } from "@/app/context/canvas";
 import { ShapeHelper, ShapeHelperConfig } from "./ShapeHelper";
 import useCommandManager from "@/app/hooks/useCommandManager";
+import { loadFontFamily } from "@/app/hooks/useFonts";
 import { UpdateShapeCommand } from "@/app/lib/command";
 import { useShapeStore } from "@/app/store/canvas";
 
@@ -21,7 +22,7 @@ const EditableText = (props: Konva.TextConfig) => {
     onDragEnd,
     isDrawing,
     fontStyle: fontStyleFromProps,
-    fontWeight,
+    fontWeight: fontWeightFromProps,
     fontFamily,
     typeFace,
     textAlign,
@@ -39,7 +40,22 @@ const EditableText = (props: Konva.TextConfig) => {
   const [value, setValue] = useState<string>(text);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [helperConfig, setHelperConfig] = useState<ShapeHelperConfig>();
-  const fontStyle = fontStyleFromProps?.split(" ")[0] ?? "normal";
+  // 저장하거나 복사한 글자는 굵기가 fontStyle("normal 900")에만 남아 있다
+  const [fontStyle = "normal", savedFontWeight] =
+    fontStyleFromProps?.split(" ") ?? [];
+  const fontWeight = fontWeightFromProps ?? savedFontWeight;
+
+  // 목록에서 고르지 않은 글꼴(기본 글꼴, 저장한 작업물의 글꼴)도 받아 온다
+  useEffect(() => {
+    if (!fontFamily) return;
+    loadFontFamily(fontFamily).then((isLoaded) => {
+      const node = textRef.current;
+      if (!isLoaded || !node) return;
+      // Konva는 값이 바뀔 때만 글자 폭을 다시 재므로 비웠다가 되돌린다
+      const currentFontFamily = node.fontFamily();
+      node.fontFamily("").fontFamily(currentFontFamily);
+    });
+  }, [fontFamily]);
 
   useEffect(() => {
     if (!props || !props.isDrawing || props.type !== "text")
