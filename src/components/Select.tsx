@@ -28,8 +28,10 @@ const Select = (props: SelectProps) => {
     return new Map(options.map((v) => [v.value, v.label]));
   }, [options]);
 
-  const [internalValue, setInternalValue] = useState(value || "");
+  const [internalValue, setInternalValue] = useState("");
   const [scrollParent, setScrollParent] = useState<HTMLDivElement>();
+  // value를 받으면 그 값을 따르고, 받지 않으면 마지막으로 고른 값을 보여 준다
+  const currentValue = value ?? internalValue;
 
   const handleOnValueChange = (value: string) => {
     setInternalValue(value);
@@ -38,7 +40,7 @@ const Select = (props: SelectProps) => {
 
   return (
     <RadixSelect.Root
-      value={internalValue}
+      value={currentValue}
       onValueChange={handleOnValueChange}
       {...restProps}
     >
@@ -46,7 +48,7 @@ const Select = (props: SelectProps) => {
         className={`inline-flex items-center justify-between px-3 py-2 ${className}`}
       >
         <RadixSelect.Value placeholder={placeholder}>
-          {mappedOptions.get(internalValue)}
+          {mappedOptions.get(currentValue)}
         </RadixSelect.Value>
         <ChevronDown width="16" />
       </RadixSelect.Trigger>
